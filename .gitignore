@@ -1,0 +1,5 @@
+.venv/
+.pipcache/
+data/
+__pycache__/
+*.pyc

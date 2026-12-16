@@ -1,0 +1,26 @@
+bjoc to fetch 4380
+bjoc 0
+bjoc 2000
+bjoc 4000
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Useful\Github Uploads\round-yields\src\journals.py", line 124, in <module>
+    fetch()
+    ~~~~~^^
+  File "D:\Useful\Github Uploads\round-yields\src\journals.py", line 98, in fetch
+    open(id_path, "w").write("\n".join(search_ids(term)))
+                                       ~~~~~~~~~~^^^^^^
+  File "D:\Useful\Github Uploads\round-yields\src\journals.py", line 49, in search_ids
+    d = json.loads(get(f"{EUTILS}esearch.fcgi?db=pmc&retmode=json&retmax=9000&retstart={start}"
+                       f"&term={q}&tool={TOOL}"))
+  File "C:\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Python313\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\json\decoder.py", line 361, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ~~~~~~~~~~~~~~^^^^^^^^
+json.decoder.JSONDecodeError: Invalid control character at: line 1 column 105 (char 104)

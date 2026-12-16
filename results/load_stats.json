@@ -1,0 +1,10 @@
+{
+  "rows": 3748190,
+  "text_present": 1556225,
+  "text_clean": 1544860,
+  "text_dropped": 11365,
+  "calc_present": 1596875,
+  "calc_clean": 1596727,
+  "rows_with_any_clean_yield": 2059923,
+  "after_dedup": 817997
+}

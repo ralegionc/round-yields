@@ -1,0 +1,9 @@
+rclass
+other           455927
+alkylation       98447
+amide            85519
+pd_coupling      79912
+reduction        70053
+deprotection     28123
+NaN                 16
+salt 0.0364116036925063 high_boiling 0.356216097928925 volatile_only 0.3532551489582276
