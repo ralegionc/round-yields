@@ -1,0 +1,12 @@
+{
+  "n_train": 400593,
+  "n_test": 12408,
+  "label_shift_mean_abs": 0.006737577977831188,
+  "share_labels_changed_over_0.5": 0.0,
+  "mae_raw": 17.995563546154752,
+  "mae_deheaped": 17.9936809865464,
+  "mae_mean_baseline": 19.83964913865211,
+  "ML_K1_pass": true,
+  "gain_deheaped": 0.001882559608350931,
+  "ML_H1_pass": true
+}

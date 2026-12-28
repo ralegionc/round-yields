@@ -56,12 +56,16 @@ def synth(df, first=0, last=19, tag="all"):
     p = smooth_truth(df)
     rng = np.random.default_rng(20261210)
     rows = []
-    for k in range(first, last + 1):
+    # Draw every set from 0 so set k is the same data however the run is split
+    # (an earlier run started at set 1 with a fresh generator and silently repeated set 0).
+    for k in range(0, last + 1):
         pi5 = rng.uniform(0.01, 0.10, size=len(CELLS))
         pi10 = rng.uniform(0.0, 0.05, size=len(CELLS))
         q = mx.report_probs(np.tile(p, (len(CELLS), 1)), pi5, pi10)[:, mx.WIN]
         q = q / q.sum(axis=1, keepdims=True)
         counts = np.stack([rng.multinomial(n, qq) for n, qq in zip(sizes, q)])
+        if k < first:
+            continue
         t = time.time()
         mc = mx.fit(counts, seed=k)
         s = mc.get_samples()
@@ -97,11 +101,18 @@ def summarise_synth():
 def real(df):
     os.makedirs(RES, exist_ok=True)
     counts = real_counts(df)
-    mc = mx.fit(counts, seed=1)
-    s = mc.get_samples()
-    k2 = {"rhat_max": mx.rhat_max(mc), "divergence_share": mx.divergence_share(mc)}
+    kdir = os.path.join(RES, "kaggle", "round-yields-rounding-model-real-fit")
+    if os.path.exists(os.path.join(kdir, "real_fit.npz")):  # fitted on Kaggle (Amendment 2)
+        z = np.load(os.path.join(kdir, "real_fit.npz"))
+        s = {"pi5": z["pi5"], "pi10": z["pi10"]}
+        pr, ey = z["p_rounded"], z["e_y"]
+        k2 = json.load(open(os.path.join(kdir, "real_diag.json")))
+    else:
+        mc = mx.fit(counts, seed=1)
+        s = mc.get_samples()
+        k2 = {"rhat_max": mx.rhat_max(mc), "divergence_share": mx.divergence_share(mc)}
+        pr, ey = mx.posterior_outputs(s)
     k2["pass"] = bool(k2["rhat_max"] < 1.01 and k2["divergence_share"] <= 0.01)
-    pr, ey = mx.posterior_outputs(s)
     np.save(os.path.join(RES, "p_rounded.npy"), pr)
     np.save(os.path.join(RES, "e_y.npy"), ey)
     pi5 = np.asarray(s["pi5"])

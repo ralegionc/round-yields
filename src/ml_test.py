@@ -57,21 +57,30 @@ def main():
     tr = (~test_mask) & df["text_int"].to_numpy() & (text >= 10) & (text <= 99) & (df["cell"].to_numpy() >= 0)
     te = test_mask & (df["text_dec"].to_numpy() == 1) & (text >= 10) & (text < 100)
     dtr, dte = df[tr], df[te]
-    Xtr, Xte = matrix(dtr["rxn"].tolist()), matrix(dte["rxn"].tolist())
+    cache = os.path.join(ROOT, "data", "ml_fingerprints.npz")
+    if os.path.exists(cache):
+        z = np.load(cache, allow_pickle=True)
+        Xtr = sparse.csr_matrix((z["tr_data"], z["tr_ind"], z["tr_ptr"]), shape=tuple(z["tr_shape"]))
+        Xte = sparse.csr_matrix((z["te_data"], z["te_ind"], z["te_ptr"]), shape=tuple(z["te_shape"]))
+    else:
+        Xtr, Xte = matrix(dtr["rxn"].tolist()), matrix(dte["rxn"].tolist())
+        np.savez(cache, tr_data=Xtr.data, tr_ind=Xtr.indices, tr_ptr=Xtr.indptr, tr_shape=Xtr.shape,
+                 te_data=Xte.data, te_ind=Xte.indices, te_ptr=Xte.indptr, te_shape=Xte.shape)
     y_raw = dtr["text"].to_numpy()
     s1 = json.load(open(os.path.join(RES, "strand1.json")))
     trusted = np.array([c["interpreted"] for c in s1["cells"]])  # Amendment 1, item 4
     cell_tr = dtr["cell"].to_numpy()
     y_deh = np.where(trusted[cell_tr], ey[cell_tr, y_raw.astype(int)], y_raw)
     y_te = dte["text"].to_numpy()
-    params = dict(n_estimators=500, learning_rate=0.05, num_leaves=63, random_state=0, verbose=-1, n_jobs=4)
+    # Pre-registered: 500 trees, learning rate 0.05, 63 leaves, seed 0 (native API, same settings)
+    params = dict(objective="regression", learning_rate=0.05, num_leaves=63, seed=0, verbose=-1, num_threads=4)
     res = {"n_train": int(len(dtr)), "n_test": int(len(dte)),
            "label_shift_mean_abs": float(np.mean(np.abs(y_deh - y_raw))),
            "share_labels_changed_over_0.5": float(np.mean(np.abs(y_deh - y_raw) > 0.5))}
     preds = {}
     for name, y in [("raw", y_raw), ("deheaped", y_deh)]:
-        m = lgb.LGBMRegressor(**params).fit(Xtr, y)
-        preds[name] = m.predict(Xte)
+        m = lgb.train(params, lgb.Dataset(Xtr.astype(np.float32), label=y), num_boost_round=500)
+        preds[name] = m.predict(Xte.astype(np.float32))
         res["mae_" + name] = float(np.mean(np.abs(preds[name] - y_te)))
     res["mae_mean_baseline"] = float(np.mean(np.abs(y_raw.mean() - y_te)))
     res["ML_K1_pass"] = bool(res["mae_mean_baseline"] - res["mae_raw"] >= 1.0)

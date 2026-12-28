@@ -145,3 +145,8 @@ Changes, all decided from synthetic data only (no real strand 1 output has been 
 2. **S1-K1 is judged on cells with n ≥ 10,000 only**, with the same rule (≥ 90% of cell-datasets within ±0.01 on both π5 and π10). Recovery in smaller cells is reported but not judged.
 3. **S1-H1 and S1-H2 use only cells with n ≥ 10,000.** Smaller cells are still fitted, because they inform the hierarchical prior, but their π values are not interpreted. If a class has no cell of that size in 2000–2016, S1-H2 uses the classes that do and says so.
 4. The ML test is unchanged. Reactions in small cells keep their raw labels in the de-heaped training set, because their π estimate is not trusted.
+
+## Amendment 2 (2026-12-26, before any real strand 1 output was read)
+
+1. **A synthetic set was a repeat, not a new test.** The local run that fitted "set 1" started its random generator fresh, so it re-drew set 0's rates and data. Only the sampler seed differed. That run is kept as `results/round2/discarded_set1_repeat_of_set0.csv` and does not count toward S1-K1. The runner now draws every set from set 0 onward and skips the ones it does not fit, so set k is the same data however the work is split.
+2. **Fits moved to Kaggle CPU sessions** (the local machine needed up to 2.4 hours per fit). The model code is `src/mixture.py` unchanged, embedded in each kernel by `kaggle/make_runs.py`. Set 0 was fitted locally; sets 1 to 5 and the real fit run on Kaggle. S1-K1 is judged on sets 0 to 5 as Amendment 1 says.

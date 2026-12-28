@@ -1,0 +1,8 @@
+[{"stream_name":"stdout","time":1272.646930665,"data":"{'rhat_max': 1.0041605878570854, 'divergence_share': 0.0, 'seconds': 1258.462102174759}\n"}
+,{"stream_name":"stderr","time":1276.04170773,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1276.041786771,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1276.381412672,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1276.381443072,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1277.37137601,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1278.833468581,"data":"[NbConvertApp] Writing 308145 bytes to __results__.html\n"}
+]

@@ -1,0 +1,8 @@
+{
+  "n_sets": 6,
+  "n_cell_datasets_big": 72,
+  "share_within_both_big": 0.9722222222222222,
+  "share_within_both_small": 0.5138888888888888,
+  "max_abs_err_big": 0.015107796475951084,
+  "pass": true
+}
